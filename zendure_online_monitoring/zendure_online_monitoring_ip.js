@@ -12,12 +12,17 @@ let ONLINE_URL_2 = "https://solar.tost-soft.de";//backup domain if first is down
 let ONLINE_DEVICE_ID = 1;//device id for online monitoring (only important if multiple device are in one system)
 let ONLINE_DEVICE_ID_SHELLY = 2;
 
-if(!HOST){throw new Error("Variable: HOST is required");}
-if(!SERIAL){throw new Error("Variable: SERIAL is required");}
-if(!DATA_DURATION){throw new Error("Variable: DATA_DURATION is required");}
-if(DATA_DURATION < 5){throw new Error("Variable: DATA_DURATION not allowed to be lower then 5 seconds");}
-if(ONLINE_DEVICE_ID <= 0){throw new Error("Variable: ONLINE_DEVICE_ID not allowed to be lower then 1");}
-if(ONLINE_DEVICE_ID_SHELLY <= 0){throw new Error("Variable: ONLINE_DEVICE_ID_SHELLY not allowed to be lower then 1");}
+if(typeof HOST != "string" || HOST.length == 0){throw new Error("Variable: HOST (string) is required and not empty");}
+if(typeof SERIAL != "string" || SERIAL.length == 0){throw new Error("Variable: SERIAL (string) is required and not empty");}
+if(typeof DATA_DURATION != "number" || DATA_DURATION < 5){throw new Error("Variable: DATA_DURATION (number) is required and not allowed to be lower than 5 seconds");}
+if(typeof ONLINE_DEVICE_ID != "number" || ONLINE_DEVICE_ID <= 0){throw new Error("Variable: ONLINE_DEVICE_ID (number) is required and above 0");}
+if(typeof ONLINE_DEVICE_ID_SHELLY != "number" || ONLINE_DEVICE_ID_SHELLY <= 0){throw new Error("Variable: ONLINE_DEVICE_ID_SHELLY (number) is required and above 0");}
+if(ONLINE_DEVICE_ID === ONLINE_DEVICE_ID_SHELLY){throw new Error("Variable: ONLINE_DEVICE_ID and ONLINE_DEVICE_ID_SHELLY must be different values");}
+if(typeof ONLINE_SYSTEM_ID != "string" || ONLINE_SYSTEM_ID.length == 0){throw new Error("Variable: ONLINE_SYSTEM_ID (string) is required and not empty");}
+if(typeof ONLINE_URL_1 != "string" || !(ONLINE_URL_1.indexOf("http://") == 0 || ONLINE_URL_1.indexOf("https://") == 0)){throw new Error("Variable: ONLINE_URL_1 (string) is required and needs to start with 'http://' or 'https://'");}
+if(ONLINE_URL_2 != null && ONLINE_URL_2 != undefined && (typeof ONLINE_URL_2 != "string" || !(ONLINE_URL_2.indexOf("http://") == 0 || ONLINE_URL_2.indexOf("https://") == 0))){throw new Error("Variable: ONLINE_URL_2 (string/null/undefined) needs to start with 'http://' or 'https://' if set");}
+if(typeof ONLINE_CLIENT_TOKEN != "string" || ONLINE_CLIENT_TOKEN.length == 0){throw new Error("Variable: ONLINE_CLIENT_TOKEN (string) is required and not empty");}
+if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
 if(ONLINE_DEVICE_ID_SHELLY == ONLINE_DEVICE_ID){throw new Error("Variable: ONLINE_DEVICE_ID can not be equal");}
 if(!ONLINE_SYSTEM_ID){throw new Error("Variable: ONLINE_SYSTEM_ID is required");}
 if(!ONLINE_URL_1){throw new Error("Variable: ONLINE_URL_1 is required");}

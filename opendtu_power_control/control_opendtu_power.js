@@ -26,7 +26,47 @@ let INTERVAL_RESOLVE_MAC = 60;            // MAC resolution interval in seconds 
 let INTERVAL_FETCH_CURRENT_LIMIT = 15;    // Interval when status fetch of inverter is checked in seconds
 let INPUT_DEVIDER = 1;                    // for inverter with mutiple solar inputs where not all are used the limit have to set to double value for example for 2T with only one connected the value is 1/2 = 0.5, for 4T with one input it is: 1/4 = 0.25 and so on. 1 is default for all inputs used. not needed if inverter has firmware dynamic input limitation (set to 1).
 
-// ==================== SCRIPT STATE ====================
+function isValidMAC(mac) {
+    if (typeof mac != "string" || mac.length != 17) {
+        return false;
+    }
+    // Check colons at positions 2, 5, 8, 11, 14
+    if (mac[2] != ":" || mac[5] != ":" || mac[8] != ":" || mac[11] != ":" || mac[14] != ":") {
+        return false;
+    }
+    // Check that all other positions are valid hex characters (0-9, A-F, a-f)
+    var hexChars = "0123456789ABCDEFabcdef";
+    for (var i = 0; i < mac.length; i++) {
+        if (i == 2 || i == 5 || i == 8 || i == 11 || i == 14) {
+            continue; // skip colon positions
+        }
+        if (hexChars.indexOf(mac[i]) == -1) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Either HOST or MAC must be set (but not both)
+if((typeof HOST == "string" && HOST.length > 0) && (typeof MAC == "string" && MAC.length > 0)){throw new Error("Variable: Only one of HOST or MAC should be set, not both");}
+if(!((typeof HOST == "string" && HOST.length > 0) || (typeof MAC == "string" && MAC.length > 0))){throw new Error("Variable: Either HOST (string) or MAC (string) must be set");}
+if(typeof MAC == "string" && MAC.length > 0 && !isValidMAC(MAC)){throw new Error("Variable: MAC must be in format AA:BB:CC:DD:EE:FF with valid hex characters");}
+if(typeof PORT != "number" || PORT <= 0 || PORT > 65535){throw new Error("Variable: PORT (number) is required and must be between 1 and 65535");}
+if(AUTH_PASSWORD != null && AUTH_PASSWORD != undefined && typeof AUTH_PASSWORD != "string"){throw new Error("Variable: AUTH_PASSWORD must be string, null, or undefined");}
+if(typeof INVERTER_SERIAL != "string" || INVERTER_SERIAL.length == 0){throw new Error("Variable: INVERTER_SERIAL (string) is required and not empty");}
+if(INVERTER_MANUFACTURER != null && INVERTER_MANUFACTURER != undefined && typeof INVERTER_MANUFACTURER != "string"){throw new Error("Variable: INVERTER_MANUFACTURER must be string, null, or undefined");}
+if(typeof MAX_INVERTER_POWER != "number" || MAX_INVERTER_POWER <= 0){throw new Error("Variable: MAX_INVERTER_POWER (number) is required and above 0");}
+if(typeof MAX_LIMIT_WATT != "number" || MAX_LIMIT_WATT < 0){throw new Error("Variable: MAX_LIMIT_WATT (number) is required and not negative");}
+if(typeof MIN_LIMIT_PERCENTAGE != "number" || MIN_LIMIT_PERCENTAGE < 0 || MIN_LIMIT_PERCENTAGE > 100){throw new Error("Variable: MIN_LIMIT_PERCENTAGE (number) is required and must be between 0 and 100");}
+if(typeof TIMEOUT_RESEND_LIMIT != "number" || TIMEOUT_RESEND_LIMIT <= 0){throw new Error("Variable: TIMEOUT_RESEND_LIMIT (number) is required and above 0");}
+if(typeof TIMEOUT_DEVICE_UNREACHABLE != "number" || TIMEOUT_DEVICE_UNREACHABLE <= 0){throw new Error("Variable: TIMEOUT_DEVICE_UNREACHABLE (number) is required and above 0");}
+if(typeof INTERVAL_RUN_MAIN_SCRIPT != "number" || INTERVAL_RUN_MAIN_SCRIPT < 5){throw new Error("Variable: INTERVAL_RUN_MAIN_SCRIPT (number) is required and not allowed to be lower than 5 seconds");}
+if(typeof INTERVAL_RESOLVE_MAC != "number" || INTERVAL_RESOLVE_MAC <= 0){throw new Error("Variable: INTERVAL_RESOLVE_MAC (number) is required and above 0");}
+if(typeof INTERVAL_FETCH_CURRENT_LIMIT != "number" || INTERVAL_FETCH_CURRENT_LIMIT <= 0){throw new Error("Variable: INTERVAL_FETCH_CURRENT_LIMIT (number) is required and above 0");}
+if(typeof INPUT_DEVIDER != "number" || INPUT_DEVIDER <= 0 || INPUT_DEVIDER > 1){throw new Error("Variable: INPUT_DEVIDER (number) is required and must be between 0 (exclusive) and 1 (inclusive)");}
+if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
+
+//global variables for use in logic
 let currentInverterPower = null;             // Current inverter power in watts
 let lastRunTime = null;                      // Last time limit was set
 let lastShellyPower = null;                  // Last measured Shelly power

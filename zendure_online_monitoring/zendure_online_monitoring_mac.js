@@ -15,19 +15,47 @@ let MAC = undefined;// mac of device (AA:BB:CC:DD:EE:FF)
 // interval in seconds mac to ip resolving ist started
 let INTERVAL_RESOLVE_MAC = 5 * 60;//every 5 min
 
-let host = undefined;
+function isValidMAC(mac) {
+  if (typeof mac != "string" || mac.length != 17) {
+    return false;
+  }
+  // Check colons at positions 2, 5, 8, 11, 14
+  if (mac[2] != ":" || mac[5] != ":" || mac[8] != ":" || mac[11] != ":" || mac[14] != ":") {
+    return false;
+  }
+  // Check that all other positions are valid hex characters (0-9, A-F, a-f)
+  var hexChars = "0123456789ABCDEFabcdef";
+  for (var i = 0; i < mac.length; i++) {
+    if (i == 2 || i == 5 || i == 8 || i == 11 || i == 14) {
+      continue; // skip colon positions
+    }
+    if (hexChars.indexOf(mac[i]) == -1) {
+      return false;
+    }
+  }
+  return true;
+}
 
-if(!SERIAL){throw new Error("Variable: SERIAL is required");}
-if(!MAC){throw new Error("Variable: MAC is required");}
-if(!INTERVAL_RESOLVE_MAC){throw new Error("Variable: INTERVAL_RESOLVE_MAC is required");}
-if(!DATA_DURATION){throw new Error("Variable: DATA_DURATION is required");}
-if(DATA_DURATION < 5){throw new Error("Variable: DATA_DURATION not allowed to be lower then 5 seconds");}
-if(ONLINE_DEVICE_ID <= 0){throw new Error("Variable: ONLINE_DEVICE_ID not allowed to be lower then 1");}
+if(!isValidMAC(MAC)){throw new Error("Variable: MAC (string) is required and must be in format AA:BB:CC:DD:EE:FF with valid hex characters");}
+if(typeof SERIAL != "string" || SERIAL.length == 0){throw new Error("Variable: SERIAL (string) is required and not empty");}
+if(typeof DATA_DURATION != "number" || DATA_DURATION < 5){throw new Error("Variable: DATA_DURATION (number) is required and not allowed to be lower than 5 seconds");}
+if(typeof ONLINE_DEVICE_ID != "number" || ONLINE_DEVICE_ID <= 0){throw new Error("Variable: ONLINE_DEVICE_ID (number) is required and above 0");}
+if(typeof ONLINE_DEVICE_ID_SHELLY != "number" || ONLINE_DEVICE_ID_SHELLY <= 0){throw new Error("Variable: ONLINE_DEVICE_ID_SHELLY (number) is required and above 0");}
+if(ONLINE_DEVICE_ID === ONLINE_DEVICE_ID_SHELLY){throw new Error("Variable: ONLINE_DEVICE_ID and ONLINE_DEVICE_ID_SHELLY must be different values");}
+if(typeof ONLINE_SYSTEM_ID != "string" || ONLINE_SYSTEM_ID.length == 0){throw new Error("Variable: ONLINE_SYSTEM_ID (string) is required and not empty");}
+if(typeof ONLINE_URL_1 != "string" || !(ONLINE_URL_1.indexOf("http://") == 0 || ONLINE_URL_1.indexOf("https://") == 0)){throw new Error("Variable: ONLINE_URL_1 (string) is required and needs to start with 'http://' or 'https://'");}
+if(ONLINE_URL_2 != null && ONLINE_URL_2 != undefined && (typeof ONLINE_URL_2 != "string" || !(ONLINE_URL_2.indexOf("http://") == 0 || ONLINE_URL_2.indexOf("https://") == 0))){throw new Error("Variable: ONLINE_URL_2 (string/null/undefined) needs to start with 'http://' or 'https://' if set");}
+if(typeof ONLINE_CLIENT_TOKEN != "string" || ONLINE_CLIENT_TOKEN.length == 0){throw new Error("Variable: ONLINE_CLIENT_TOKEN (string) is required and not empty");}
+if(typeof INTERVAL_RESOLVE_MAC != "number" || INTERVAL_RESOLVE_MAC <= 0){throw new Error("Variable: INTERVAL_RESOLVE_MAC (number) is required and above 0");}
+if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
 if(ONLINE_DEVICE_ID_SHELLY <= 0){throw new Error("Variable: ONLINE_DEVICE_ID_SHELLY not allowed to be lower then 1");}
 if(ONLINE_DEVICE_ID_SHELLY == ONLINE_DEVICE_ID){throw new Error("Variable: ONLINE_DEVICE_ID can not be equal");}
 if(!ONLINE_SYSTEM_ID){throw new Error("Variable: ONLINE_SYSTEM_ID is required");}
 if(!ONLINE_URL_1){throw new Error("Variable: ONLINE_URL_1 is required");}
 if(!ONLINE_CLIENT_TOKEN){throw new Error("Variable: ONLINE_CLIENT_TOKEN is required");}
+
+//global variables for use in logic
+let host = undefined;
 
 function log(message, debug) {
   if (!debug || DEBUG) {

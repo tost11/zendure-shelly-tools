@@ -31,6 +31,25 @@ var CHECK_WIFI_STA = true;
 //scan ethernet network for power station
 var CHECK_ETH = true
 
+if(typeof SERIAL != "string" || SERIAL.length == 0){throw new Error("Variable: SERIAL (string) is required and not empty");}
+if(typeof MAX_POWER != "number" || MAX_POWER <= 0){throw new Error("Variable: MAX_POWER (number) is required and above 0");}
+if(typeof MAX_POWER_REVERSE != "number" || MAX_POWER_REVERSE <= 0){throw new Error("Variable: MAX_POWER_REVERSE (number) is required and above 0");}
+if(typeof REVERSE != "boolean"){throw new Error("Variable: REVERSE (boolean) is required");}
+if(typeof STARTUP_POWER != "number" || STARTUP_POWER < 0){throw new Error("Variable: STARTUP_POWER (number) is required and not negative");}
+if(typeof STOP_POWER != "number" || STOP_POWER < 0){throw new Error("Variable: STOP_POWER (number) is required and not negative");}
+if(STOP_POWER > STARTUP_POWER){throw new Error("Variable: STOP_POWER must be less than or equal to STARTUP_POWER");}
+if(typeof REVERSE_STARTUP_POWER != "number" || REVERSE_STARTUP_POWER < 0){throw new Error("Variable: REVERSE_STARTUP_POWER (number) is required and not negative");}
+if(typeof REVERSE_STOP_POWER != "number" || REVERSE_STOP_POWER < 0){throw new Error("Variable: REVERSE_STOP_POWER (number) is required and not negative");}
+if(REVERSE_STOP_POWER > REVERSE_STARTUP_POWER){throw new Error("Variable: REVERSE_STOP_POWER must be less than or equal to REVERSE_STARTUP_POWER");}
+if(typeof INTERVAL_RUN_MAIN_SCRIPT != "number" || INTERVAL_RUN_MAIN_SCRIPT < 5){throw new Error("Variable: INTERVAL_RUN_MAIN_SCRIPT (number) is required and not allowed to be lower than 5 seconds");}
+if(typeof INTERVAL_SCAN_NETWORK != "number" || INTERVAL_SCAN_NETWORK <= 0){throw new Error("Variable: INTERVAL_SCAN_NETWORK (number) is required and above 0");}
+if(typeof INTERVAL_DEVICE_OFFLINE != "number" || INTERVAL_DEVICE_OFFLINE <= 0){throw new Error("Variable: INTERVAL_DEVICE_OFFLINE (number) is required and above 0");}
+if(typeof CHECK_ETH != "boolean"){throw new Error("Variable: CHECK_ETH (boolean) is required");}
+if(typeof CHECK_WIFI_STA != "boolean"){throw new Error("Variable: CHECK_WIFI_STA (boolean) is required");}
+if(typeof CHECK_WIFI_AP != "boolean"){throw new Error("Variable: CHECK_WIFI_AP (boolean) is required");}
+if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
+
+//global variables for use in logic
 let lastRunTime = null;
 let lastShellyPower = null;
 let isRunning = false;
@@ -38,10 +57,6 @@ let lastRunningStarted = 0;
 let scanRunning = false;
 let lastSeenDevice = null;
 let host = null;
-
-if(!SERIAL){
-    throw new Error("Variable: SERIAL is required");
-}
 
 function isDeviceReachable(){
     if(!lastSeenDevice){

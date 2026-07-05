@@ -22,23 +22,24 @@ var CHECK_ETH = true
 // time in seconds when power station is assumed offline (no response from requests)
 let INTERVAL_DEVICE_OFFLINE = 60 * 10;//offline after 10 minutes
 
-let host = undefined;
-let lastSeenDevice = null;
-let scanRunning = false;
-
 if(typeof SERIAL != "string" || SERIAL.length == 0){throw new Error("Variable: SERIAL (string) is required and not empty");}
 if(typeof DATA_DURATION != "number" || DATA_DURATION < 5){throw new Error("Variable: DATA_DURATION (number) is required not allowed to be lower then 5 seconds");}
 if(typeof ONLINE_DEVICE_ID != "number" || ONLINE_DEVICE_ID <= 0){throw new Error("Variable: ONLINE_DEVICE_ID is required (number) and above 0");}
 if(typeof ONLINE_DEVICE_ID_SHELLY != "number" || ONLINE_DEVICE_ID_SHELLY <= 0){throw new Error("Variable: ONLINE_DEVICE_ID_SHELLY is required (number) and above 0");}
 if(typeof ONLINE_SYSTEM_ID != "string" || ONLINE_SYSTEM_ID.length == 0){throw new Error("Variable: ONLINE_SYSTEM_ID (string) is required and not empty");}
 if(typeof ONLINE_URL_1 != "string" || !(ONLINE_URL_1.indexOf("http://") == 0 || ONLINE_URL_1.indexOf("https://") == 0)){throw new Error("Variable: ONLINE_URL_1 is required (string) and needs to start with 'http://' or 'https://'");}
-if(typeof ONLINE_URL_2 != null && ONLINE_URL_2 != undefined && (typeof ONLINE_URL_2 != "string" || !(ONLINE_URL_2.indexOf("http://") == 0 || ONLINE_URL_2.indexOf("https://") == 0))){throw new Error("Variable: ONLINE_URL_2 (string/null/undifned) needs to start with 'http://' or 'https://' if set");}
+if(ONLINE_URL_2 != null && ONLINE_URL_2 != undefined && (typeof ONLINE_URL_2 != "string" || !(ONLINE_URL_2.indexOf("http://") == 0 || ONLINE_URL_2.indexOf("https://") == 0))){throw new Error("Variable: ONLINE_URL_2 (string/null/undefined) needs to start with 'http://' or 'https://' if set");}
 if(typeof ONLINE_CLIENT_TOKEN != "string" || ONLINE_CLIENT_TOKEN.length == 0){throw new Error("Variable: ONLINE_CLIENT_TOKEN is required (string) and not empty");}
 if(typeof INTERVAL_DEVICE_OFFLINE != "number" || INTERVAL_DEVICE_OFFLINE <= 0){throw new Error("Variable: INTERVAL_DEVICE_OFFLINE is required (number) and above 0");}
 if(typeof INTERVAL_SCAN_NETWORK != "number" || INTERVAL_SCAN_NETWORK <= 0){throw new Error("Variable: INTERVAL_SCAN_NETWORK is required (number) and above 0");}
 if(typeof CHECK_ETH != "boolean"){throw new Error("Variable: CHECK_ETH is required and needs to be boolean");}
 if(typeof CHECK_WIFI_STA != "boolean"){throw new Error("Variable: CHECK_WIFI_STA is required and needs to be boolean");}
 if(typeof CHECK_WIFI_AP != "boolean"){throw new Error("Variable: CHECK_WIFI_AP is required and needs to be boolean");}
+
+//global variables for use in logic
+let host = undefined;
+let lastSeenDevice = null;
+let scanRunning = false;
 
 function log(message, debug) {
   if (!debug || DEBUG) {

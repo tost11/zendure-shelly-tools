@@ -23,18 +23,26 @@ let DEBUG = false;
 // interval in seconds main power script is run (5 sec seems to be a good value)
 let INTERVAL_RUN_MAIN_SCRIPT = 5;
 
+if(typeof HOST != "string" || HOST.length == 0){throw new Error("Variable: HOST (string) is required and not empty");}
+if(typeof SERIAL != "string" || SERIAL.length == 0){throw new Error("Variable: SERIAL (string) is required and not empty");}
+if(typeof MAX_POWER != "number" || MAX_POWER <= 0){throw new Error("Variable: MAX_POWER (number) is required and above 0");}
+if(typeof MAX_POWER_REVERSE != "number" || MAX_POWER_REVERSE <= 0){throw new Error("Variable: MAX_POWER_REVERSE (number) is required and above 0");}
+if(typeof REVERSE != "boolean"){throw new Error("Variable: REVERSE (boolean) is required");}
+if(typeof STARTUP_POWER != "number" || STARTUP_POWER < 0){throw new Error("Variable: STARTUP_POWER (number) is required and not negative");}
+if(typeof STOP_POWER != "number" || STOP_POWER < 0){throw new Error("Variable: STOP_POWER (number) is required and not negative");}
+if(STOP_POWER > STARTUP_POWER){throw new Error("Variable: STOP_POWER must be less than or equal to STARTUP_POWER");}
+if(typeof REVERSE_STARTUP_POWER != "number" || REVERSE_STARTUP_POWER < 0){throw new Error("Variable: REVERSE_STARTUP_POWER (number) is required and not negative");}
+if(typeof REVERSE_STOP_POWER != "number" || REVERSE_STOP_POWER < 0){throw new Error("Variable: REVERSE_STOP_POWER (number) is required and not negative");}
+if(REVERSE_STOP_POWER > REVERSE_STARTUP_POWER){throw new Error("Variable: REVERSE_STOP_POWER must be less than or equal to REVERSE_STARTUP_POWER");}
+if(typeof INTERVAL_RUN_MAIN_SCRIPT != "number" || INTERVAL_RUN_MAIN_SCRIPT < 5){throw new Error("Variable: INTERVAL_RUN_MAIN_SCRIPT (number) is required and not allowed to be lower than 5 seconds");}
+if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
+
+//global variables for use in logic
 let lastRunTime = null;
 let lastShellyPower = null;
 let isRunning = false;
 let lastRunningStarted = 0;
 let lastSeenDevice = Shelly.getUptimeMs();
-
-if(!SERIAL){
-    throw new Error("Variable: SERIAL is required");
-}
-if(!HOST){
-    throw new Error("Variable: HOST is required");
-}
 
 function log(message,debug){
     if(!debug || DEBUG){

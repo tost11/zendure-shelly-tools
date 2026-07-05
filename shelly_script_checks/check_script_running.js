@@ -5,9 +5,15 @@ let TARGET_SCRIPT_NAMES = [
 let CHECK_INTERVAL_MS = 60 * 1000;
 let DEBUG = false;
 
-if(!TARGET_SCRIPT_NAMES || TARGET_SCRIPT_NAMES.length === 0){
-  throw new Error("Variable: TARGET_SCRIPT_NAMES must contain at least one script name");
+if(!Array.isArray(TARGET_SCRIPT_NAMES)){throw new Error("Variable: TARGET_SCRIPT_NAMES must be an array");}
+if(TARGET_SCRIPT_NAMES.length == 0){throw new Error("Variable: TARGET_SCRIPT_NAMES (array) must contain at least one script name");}
+for(var i = 0; i < TARGET_SCRIPT_NAMES.length; i++){
+  if(typeof TARGET_SCRIPT_NAMES[i] != "string" || TARGET_SCRIPT_NAMES[i].length == 0){
+    throw new Error("Variable: TARGET_SCRIPT_NAMES[" + i + "] must be a non-empty string");
+  }
 }
+if(typeof CHECK_INTERVAL_MS != "number" || CHECK_INTERVAL_MS <= 0){throw new Error("Variable: CHECK_INTERVAL_MS (number) is required and above 0");}
+if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
 
 function log(message, debug) {
     if (!debug || DEBUG) {

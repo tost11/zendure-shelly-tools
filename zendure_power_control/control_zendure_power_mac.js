@@ -25,19 +25,49 @@ let INTERVAL_RUN_MAIN_SCRIPT = 5;
 // interval in seconds mac to ip resolving ist started
 let INTERVAL_RESOLVE_MAC = 5 * 60;//every 5 min
 
+function isValidMAC(mac) {
+    if (typeof mac != "string" || mac.length != 17) {
+        return false;
+    }
+    // Check colons at positions 2, 5, 8, 11, 14
+    if (mac[2] != ":" || mac[5] != ":" || mac[8] != ":" || mac[11] != ":" || mac[14] != ":") {
+        return false;
+    }
+    // Check that all other positions are valid hex characters (0-9, A-F, a-f)
+    var hexChars = "0123456789ABCDEFabcdef";
+    for (var i = 0; i < mac.length; i++) {
+        if (i == 2 || i == 5 || i == 8 || i == 11 || i == 14) {
+            continue; // skip colon positions
+        }
+        if (hexChars.indexOf(mac[i]) == -1) {
+            return false;
+        }
+    }
+    return true;
+}
+
+if(!isValidMAC(MAC)){throw new Error("Variable: MAC (string) is required and must be in format AA:BB:CC:DD:EE:FF with valid hex characters");}
+if(typeof SERIAL != "string" || SERIAL.length == 0){throw new Error("Variable: SERIAL (string) is required and not empty");}
+if(typeof MAX_POWER != "number" || MAX_POWER <= 0){throw new Error("Variable: MAX_POWER (number) is required and above 0");}
+if(typeof MAX_POWER_REVERSE != "number" || MAX_POWER_REVERSE <= 0){throw new Error("Variable: MAX_POWER_REVERSE (number) is required and above 0");}
+if(typeof REVERSE != "boolean"){throw new Error("Variable: REVERSE (boolean) is required");}
+if(typeof STARTUP_POWER != "number" || STARTUP_POWER < 0){throw new Error("Variable: STARTUP_POWER (number) is required and not negative");}
+if(typeof STOP_POWER != "number" || STOP_POWER < 0){throw new Error("Variable: STOP_POWER (number) is required and not negative");}
+if(STOP_POWER > STARTUP_POWER){throw new Error("Variable: STOP_POWER must be less than or equal to STARTUP_POWER");}
+if(typeof REVERSE_STARTUP_POWER != "number" || REVERSE_STARTUP_POWER < 0){throw new Error("Variable: REVERSE_STARTUP_POWER (number) is required and not negative");}
+if(typeof REVERSE_STOP_POWER != "number" || REVERSE_STOP_POWER < 0){throw new Error("Variable: REVERSE_STOP_POWER (number) is required and not negative");}
+if(REVERSE_STOP_POWER > REVERSE_STARTUP_POWER){throw new Error("Variable: REVERSE_STOP_POWER must be less than or equal to REVERSE_STARTUP_POWER");}
+if(typeof INTERVAL_RUN_MAIN_SCRIPT != "number" || INTERVAL_RUN_MAIN_SCRIPT < 5){throw new Error("Variable: INTERVAL_RUN_MAIN_SCRIPT (number) is required and not allowed to be lower than 5 seconds");}
+if(typeof INTERVAL_RESOLVE_MAC != "number" || INTERVAL_RESOLVE_MAC <= 0){throw new Error("Variable: INTERVAL_RESOLVE_MAC (number) is required and above 0");}
+if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
+
+//global variables for use in logic
 let lastRunTime = null;
 let lastShellyPower = null;
 let isRunning = false;
 let lastRunningStarted = 0;
 let lastSeenDevice = Shelly.getUptimeMs();
 let host = undefined;
-
-if(!SERIAL){
-    throw new Error("Variable: SERIAL is required");
-}
-if(!MAC){
-    throw new Error("Variable: MAC is required");
-}
 
 function log(message,debug){
     if(!debug || DEBUG){
