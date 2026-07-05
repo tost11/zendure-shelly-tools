@@ -196,3 +196,45 @@ def get_test_script_base(script_path: str) -> str:
         Script content with validation only, undefined values set to valid defaults
     """
     return create_test_script_with_valid_placeholders(script_path)
+
+
+def get_full_script_with_placeholders(script_path: str) -> str:
+    """
+    Get FULL script with undefined values replaced by valid placeholders.
+
+    Unlike get_test_script_base() which only returns validation portion,
+    this returns the ENTIRE script for syntax checking.
+
+    Args:
+        script_path: Path to the script file
+
+    Returns:
+        Full script content with undefined replaced by valid defaults
+    """
+    script_path = Path(script_path)
+
+    if not script_path.exists():
+        raise FileNotFoundError(f"Script not found: {script_path}")
+
+    with open(script_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+
+    # Replace common undefined variables
+    replacements = {
+        'HOST': '"192.168.1.1"',
+        'MAC': '"AA:BB:CC:DD:EE:FF"',
+        'SERIAL': '"TEST123ABC"',
+        'ONLINE_SYSTEM_ID': '"test-system-id"',
+        'ONLINE_CLIENT_TOKEN': '"test-token-value"',
+        'INVERTER_SERIAL': '"INV123456"',
+        'INVERTER_MANUFACTURER': '""',  # empty string is valid
+        'AUTH_PASSWORD': '""',
+    }
+
+    for var_name, valid_value in replacements.items():
+        content = content.replace(
+            f'let {var_name} = undefined',
+            f'let {var_name} = {valid_value}'
+        )
+
+    return content

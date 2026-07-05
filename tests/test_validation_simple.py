@@ -8,10 +8,73 @@ portion of the script, avoiding the complex logic that requires Shelly hardware 
 import pytest
 import time
 from pathlib import Path
-from script_test_helper import get_test_script_base, modify_variable_in_script
+from script_test_helper import get_test_script_base, get_full_script_with_placeholders, modify_variable_in_script
 
 
 SCRIPT_PATH = Path(__file__).parent.parent / "zendure_power_control" / "control_zendure_power_ip.js"
+
+
+@pytest.mark.integration
+@pytest.mark.order(1)
+def test_full_script_syntax_check(shelly_client, cleanup_test_script):
+    """
+    Syntax check: Upload and start FULL original script.
+
+    This verifies the original script has no JavaScript syntax errors.
+    Runtime errors are acceptable (e.g., missing Shelly hardware features).
+    """
+    # Get full script with valid placeholders
+    script_code = get_full_script_with_placeholders(str(SCRIPT_PATH))
+
+    script_id = shelly_client.create_and_upload(cleanup_test_script, script_code)
+
+    try:
+        # Attempt to start - syntax errors will fail here
+        shelly_client.start_script(script_id)
+
+        # Wait briefly for script to initialize
+        time.sleep(2)
+
+        # Get status
+        status = shelly_client.get_status(script_id)
+
+        # Check for SYNTAX errors only
+        error_msg = status.get("error_msg", "")
+
+        # Syntax errors we care about
+        syntax_indicators = [
+            "parse_error",
+            "syntax_error",
+            "unexpected token",
+            "Uncaught SyntaxError",
+        ]
+
+        # Runtime/validation errors are OK
+        acceptable_errors = [
+            "Variable:",           # Validation error (means validation works!)
+            "HTTP.GET",            # Missing Shelly feature
+            "EM.GetStatus",        # Missing Shelly feature
+            "WiFi.ListAPClients",  # Missing Shelly feature
+            "not available",       # Generic feature not available
+            "is not defined",      # Runtime undefined (not parse-time)
+        ]
+
+        has_syntax_error = False
+        if error_msg:
+            # Check if it's a syntax error
+            if any(indicator in error_msg.lower() for indicator in syntax_indicators):
+                # But not if it's an acceptable runtime/validation error
+                if not any(acceptable in error_msg for acceptable in acceptable_errors):
+                    has_syntax_error = True
+
+        assert not has_syntax_error, f"Syntax error detected: {error_msg}"
+
+        print(f"✓ Full script syntax check passed")
+        if error_msg:
+            print(f"  Note: Runtime/validation error is acceptable: {error_msg[:100]}")
+
+    finally:
+        shelly_client.stop_script(script_id)
 
 
 @pytest.mark.integration

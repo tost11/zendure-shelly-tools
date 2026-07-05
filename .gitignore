@@ -4,5 +4,6 @@
 .claude
 .gitconfig
 venv
+__pycache__
 
 CLAUDE.md
