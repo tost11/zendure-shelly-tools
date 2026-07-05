@@ -35,6 +35,7 @@ if(typeof INTERVAL_SCAN_NETWORK != "number" || INTERVAL_SCAN_NETWORK <= 0){throw
 if(typeof CHECK_ETH != "boolean"){throw new Error("Variable: CHECK_ETH is required and needs to be boolean");}
 if(typeof CHECK_WIFI_STA != "boolean"){throw new Error("Variable: CHECK_WIFI_STA is required and needs to be boolean");}
 if(typeof CHECK_WIFI_AP != "boolean"){throw new Error("Variable: CHECK_WIFI_AP is required and needs to be boolean");}
+if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
 
 // === VALIDATION_END_TEST_MARKER ===
 

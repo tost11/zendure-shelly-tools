@@ -2,10 +2,41 @@ import pytest
 import time
 from pathlib import Path
 from script_validator import ScriptVariableParser, ValidationTestCase
+from script_test_helper import get_full_script_with_placeholders
 
 
 SCRIPT_PATH = Path(__file__).parent.parent / "zendure_power_control" / "control_zendure_power_find_device.js"
 SCRIPT_NAME = "test_validation_power_find"
+
+
+@pytest.mark.integration
+@pytest.mark.order(1)
+def test_full_script_syntax_check(shelly_client, cleanup_test_script):
+    """Syntax check: Upload and start FULL original script."""
+    script_code = get_full_script_with_placeholders(str(SCRIPT_PATH))
+    script_id = shelly_client.create_and_upload(cleanup_test_script, script_code)
+
+    try:
+        shelly_client.start_script(script_id)
+        time.sleep(2)
+        status = shelly_client.get_status(script_id)
+        error_msg = status.get("error_msg", "")
+
+        syntax_indicators = ["parse_error", "syntax_error", "unexpected token", "Uncaught SyntaxError"]
+        acceptable_errors = ["Variable:", "HTTP.GET", "EM.GetStatus", "WiFi.ListAPClients", "not available", "is not defined"]
+
+        has_syntax_error = False
+        if error_msg:
+            if any(indicator in error_msg.lower() for indicator in syntax_indicators):
+                if not any(acceptable in error_msg for acceptable in acceptable_errors):
+                    has_syntax_error = True
+
+        assert not has_syntax_error, f"Syntax error detected: {error_msg}"
+        print(f"✓ Full script syntax check passed")
+        if error_msg:
+            print(f"  Note: Runtime/validation error is acceptable: {error_msg[:100]}")
+    finally:
+        shelly_client.stop_script(script_id)
 
 
 @pytest.mark.integration
