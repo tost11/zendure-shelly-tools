@@ -58,6 +58,24 @@ Watchdog scripts for monitoring and automatically restarting crashed Shelly scri
 
    See [opendtu_power_control/README.md](opendtu_power_control/README.md)
 
+## Testing (AI-Sloped but working)
+
+Comprehensive test suite with 288 automated tests covering all 11 JavaScript scripts. Tests verify variable validation logic works correctly by uploading scripts to a Shelly device and checking error handling.
+
+**Quick start:**
+```bash
+cd tests/
+source venv/bin/activate
+python -m pytest -m smoke  # Run quick smoke tests (~1 minute)
+```
+
+See [tests/README.md](tests/README.md) for complete testing guide including:
+- Installation and setup
+- Running full test suite (~16 minutes, 288 tests)
+- Test structure and helper modules
+- Adding new tests
+- Troubleshooting
+
 ## External Resources
 
 - Zendure SDK Documentation: https://github.com/Zendure/zenSDK

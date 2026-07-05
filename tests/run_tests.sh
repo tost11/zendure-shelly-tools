@@ -1,9 +1,13 @@
 #!/bin/bash
 
 # Script to run variable validation tests
-# Usage: ./run_validation_tests.sh [options]
+# Usage: ./tests/run_tests.sh [options]
+# Note: Script changes to tests/ directory automatically
 
 set -e
+
+# Change to tests directory (script location)
+cd "$(dirname "$0")"
 
 # Colors for output
 RED='\033[0;31m'
@@ -13,10 +17,21 @@ NC='\033[0m' # No Color
 
 echo -e "${GREEN}Zendure Shelly Tools - Variable Validation Tests${NC}"
 echo "=================================================="
+echo "Working directory: $(pwd)"
 echo ""
 
+# Check if venv exists
+if [ ! -d "venv" ]; then
+    echo -e "${RED}Virtual environment not found in tests/venv${NC}"
+    echo "Creating virtual environment..."
+    python3 -m venv venv
+fi
+
+# Activate virtual environment
+source venv/bin/activate
+
 # Check if pytest is installed
-if ! command -v pytest &> /dev/null; then
+if ! python -m pytest --version &> /dev/null; then
     echo -e "${RED}pytest is not installed${NC}"
     echo "Installing test dependencies..."
     pip install -r requirements-test.txt
@@ -54,17 +69,17 @@ echo "----------------"
 # Run tests based on arguments
 if [ "$1" == "smoke" ]; then
     echo "Running smoke tests only (baseline validation)..."
-    pytest tests/ -m smoke -v --tb=short --shelly-host="$SHELLY_HOST"
+    python -m pytest -m smoke -v --tb=short --shelly-host="$SHELLY_HOST"
 elif [ "$1" == "single" ] && [ -n "$2" ]; then
     echo "Running tests for $2..."
-    pytest "tests/test_validation_$2.py" -v --tb=short --shelly-host="$SHELLY_HOST"
+    python -m pytest "test/test_validation_$2.py" -v --tb=short --shelly-host="$SHELLY_HOST"
 elif [ "$1" == "quick" ]; then
     echo "Running quick tests (stop on first failure)..."
-    pytest tests/ -x -v --tb=line --shelly-host="$SHELLY_HOST"
+    python -m pytest -x -v --tb=line --shelly-host="$SHELLY_HOST"
 else
     echo "Running all validation tests..."
-    echo "(This may take 10-15 minutes)"
-    pytest tests/ -v --tb=short --maxfail=10 --shelly-host="$SHELLY_HOST"
+    echo "(This may take 15-20 minutes)"
+    python -m pytest -v --tb=short --maxfail=10 --shelly-host="$SHELLY_HOST"
 fi
 
 echo ""

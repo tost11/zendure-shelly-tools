@@ -1,217 +1,324 @@
-# Variable Validation Tests
+# Variable Validation Testing Guide
 
-Automated tests to verify that variable validation logic works correctly in all Shelly scripts.
+Comprehensive automated tests to verify that variable validation works correctly in all Shelly scripts (288 tests covering 11 JavaScript scripts).
 
-## Overview
+## Quick Start
 
-These tests upload scripts to a real Shelly device, attempt to start them with invalid configurations, and verify that validation errors are correctly reported.
+```bash
+cd tests/
+source venv/bin/activate
+python -m pytest -m smoke  # Run quick smoke tests (~1 minute)
+```
 
 ## Prerequisites
 
-1. **Shelly Gen2 Device**: A Shelly device with scripting support (e.g., Shelly Plus 1, Pro series)
-2. **Network Access**: The device must be accessible via HTTP
-3. **Python 3.7+**: For running pytest
+1. **Python 3.7+** installed
+2. **Shelly Gen2 device** accessible on your network (e.g., Shelly Plus 1, Pro series)
+3. **Network access** to device via HTTP
 
-## Setup
+## Installation
 
-1. Install test dependencies:
 ```bash
+cd tests/
+python -m venv venv  # Create virtual environment (if not exists)
+source venv/bin/activate
 pip install -r requirements-test.txt
 ```
 
-2. Configure Shelly device IP (one of):
-   - Set environment variable: `export SHELLY_HOST=192.168.66.171`
-   - Create `.env` file (copy from `.env.example`)
-   - Pass as command line argument: `--shelly-host=192.168.66.171`
+## Configuration
+
+Configure Shelly device IP using one of these methods:
+
+1. **Environment variable** (recommended):
+   ```bash
+   export SHELLY_HOST=192.168.66.171
+   ```
+
+2. **`.env` file** in project root:
+   ```
+   SHELLY_HOST=192.168.66.171
+   SHELLY_PORT=80
+   ```
+
+3. **Command line argument**:
+   ```bash
+   python -m pytest --shelly-host=192.168.66.171
+   ```
 
 ## Running Tests
 
-### Run all tests
+**IMPORTANT: All commands run from `tests/` directory**
+
+### Run All Tests
 ```bash
-pytest tests/
+cd tests/
+source venv/bin/activate
+python -m pytest          # All 288 tests (~16 minutes)
+python -m pytest -v       # Verbose output
 ```
 
-### Run tests for specific script
+### Run Smoke Tests Only
 ```bash
-pytest tests/test_validation_power_ip.py
+python -m pytest -m smoke -v    # Quick validation (~1 minute, 11 tests)
 ```
 
-### Run only smoke tests (baseline valid configuration tests)
+### Run Tests for Specific Script
 ```bash
-pytest tests/ -m smoke
+python -m pytest test/test_validation_power_ip.py -v
 ```
 
-### Run with custom Shelly host
+### Run Single Test
 ```bash
-pytest tests/ --shelly-host=192.168.1.100
+python -m pytest test/test_validation_power_ip.py::test_variable_validation[HOST_type] -v
 ```
 
-### Stop after first failure (fast debugging)
+### Stop on First Failure
 ```bash
-pytest tests/ -x
+python -m pytest -x -v          # Useful for debugging
 ```
 
-### Run with detailed output
+### Run with Detailed Output
 ```bash
-pytest tests/ -vv
+python -m pytest -vv --tb=long  # Full error tracebacks
+```
+
+### Using Convenience Script
+```bash
+cd ..                      # Back to project root
+./tests/run_tests.sh smoke     # Run smoke tests
+./tests/run_tests.sh           # Run all tests
 ```
 
 ## Test Structure
 
-Each test file corresponds to one script:
+```
+tests/
+├── pytest.ini                # pytest configuration
+├── requirements-test.txt     # Test dependencies
+├── run_tests.sh              # Convenience test runner
+├── venv/                     # Python virtual environment
+├── README.md                 # This file
+├── conftest.py               # pytest fixtures
+├── shelly_client.py          # Shelly API client
+├── script_validator.py       # Script parser & validator
+├── script_test_helper.py     # Test helper functions
+└── test/                     # Test files directory
+    ├── test_validation_power_ip.py              # Tests for control_zendure_power_ip.js
+    ├── test_validation_power_mac.py             # Tests for control_zendure_power_mac.js
+    ├── test_validation_power_find.py            # Tests for control_zendure_power_find_device.js
+    ├── test_validation_power_ip_beta.py         # Tests for beta variant
+    ├── test_validation_power_mac_beta.py        # Tests for beta variant
+    ├── test_validation_power_find_beta.py       # Tests for beta variant
+    ├── test_validation_monitoring_ip.py         # Tests for monitoring script
+    ├── test_validation_monitoring_mac.py        # Tests for monitoring script
+    ├── test_validation_monitoring_find.py       # Tests for monitoring script
+    ├── test_validation_opendtu.py               # Tests for OpenDTU script
+    ├── test_validation_simple.py                # Simple baseline tests
+    └── test_validation_watchdog.py              # Tests for watchdog script
+```
 
-- `test_validation_power_ip.py` → `control_zendure_power_ip.js`
-- `test_validation_power_mac.py` → `control_zendure_power_mac.js`
-- `test_validation_power_find.py` → `control_zendure_power_find_device.js`
-- `test_validation_power_ip_beta.py` → `control_zendure_power_ip_beta.js`
-- etc.
+## What Gets Tested
 
-### Test Types
-
-1. **Smoke Test** (`test_valid_configuration`):
-   - Verifies script starts with valid placeholder values
-   - Quick sanity check
-   - Run with `-m smoke`
-
-2. **Validation Tests** (`test_variable_validation`):
-   - Parameterized tests for each variable
-   - Tests invalid types, constraints, formats, and logic
-   - Verifies error messages contain variable names
-
-## Test Case Categories
+The test suite verifies proper validation for:
 
 ### Type Validation
-- String variable with number value
-- Number variable with string value
-- Boolean variable with string value
+- String variables reject numbers/booleans
+- Number variables reject strings/booleans
+- Boolean variables reject strings/numbers
+- Array variables reject non-arrays
 
 ### Constraint Validation
-- Empty strings
-- Negative numbers where positive required
-- Values below minimum (e.g., `DATA_DURATION < 5`)
-- Values above maximum (e.g., `RAMP_RANGE_PERCENT > 100`)
-- Port out of range (0 or > 65535)
+- Non-empty strings reject empty strings
+- Positive numbers reject zero/negative values
+- Minimum values (e.g., `INTERVAL_RUN_MAIN_SCRIPT >= 5`)
+- Maximum values (e.g., `RAMP_RANGE_PERCENT <= 100`)
+- Range validation (e.g., `PORT` 1-65535)
 
 ### Format Validation
-- MAC address format (wrong length, invalid characters, missing colons)
-- URL format (missing http:// or https://)
+- MAC addresses (AA:BB:CC:DD:EE:FF format)
+- URLs (must start with http:// or https://)
 
 ### Logical Validation
-- `STOP_POWER > STARTUP_POWER`
-- `REVERSE_STOP_POWER > REVERSE_STARTUP_POWER`
-- `ONLINE_DEVICE_ID == ONLINE_DEVICE_ID_SHELLY`
-- HOST and MAC mutual exclusion (OpenDTU script)
+- `STOP_POWER <= STARTUP_POWER`
+- `REVERSE_STOP_POWER <= REVERSE_STARTUP_POWER`
+- `ONLINE_DEVICE_ID ≠ ONLINE_DEVICE_ID_SHELLY`
+- HOST XOR MAC (for OpenDTU)
+
+## Test Types
+
+### 1. Syntax Check Tests
+- Uploads full script to verify no JavaScript syntax errors
+- Runs first (marked with `@pytest.mark.order(1)`)
+- Ensures script is syntactically valid before validation tests
+
+### 2. Smoke Tests (`test_valid_configuration`)
+- Verifies script starts with valid placeholder values
+- Quick sanity check for each script
+- Run with `-m smoke` flag
+
+### 3. Validation Tests (`test_variable_validation`)
+- Parameterized tests for each variable
+- Tests invalid types, constraints, formats, and logic
+- Verifies error messages contain expected variable names
 
 ## Helper Modules
 
 ### `shelly_client.py`
-Provides `ShellyScriptClient` class for interacting with Shelly Gen2 RPC API:
-- Create, upload, start, stop, delete scripts
-- Get script status and errors
-- Cleanup test scripts
+Provides `ShellyScriptClient` class for Shelly Gen2 RPC API interaction:
+- Create, upload (chunked), start, stop, delete scripts
+- Get script status and monitor for errors
+- Automatic cleanup of test scripts
 
 ### `script_validator.py`
 Provides `ScriptVariableParser` class for:
 - Parsing JavaScript scripts to extract variables
-- Generating test cases from validation rules
+- Generating test cases from validation patterns
 - Modifying variable values for testing
+
+### `script_test_helper.py`
+Helper functions for:
+- Extracting validation-only script portions
+- Getting full scripts with placeholders
+- Modifying variables in scripts
 
 ### `conftest.py`
 pytest fixtures:
-- `shelly_client`: Shared client instance
+- `shelly_client`: Shared Shelly API client instance
 - `test_script_name`: Unique name for each test
 - `cleanup_test_script`: Automatic cleanup before/after tests
+- Custom CLI options: `--shelly-host`, `--shelly-port`
 
 ## Test Execution Flow
 
-For each test case:
+For each validation test case:
 
-1. **Load Script**: Read original script file
-2. **Modify Variables**: Replace placeholder values with test values
-3. **Upload**: Create script on device and upload modified code
+1. **Load Script**: Read original JavaScript file
+2. **Modify Variables**: Replace placeholders with valid values, set one variable to invalid
+3. **Upload**: Create script on Shelly device, upload code in chunks
 4. **Start**: Attempt to start the script
-5. **Wait for Error**: Monitor script status for validation error
-6. **Verify**: Check that error message contains expected variable name
-7. **Cleanup**: Stop and delete test script
+5. **Wait for Error**: Monitor script status (polls every 0.5s, timeout 3s)
+6. **Verify**: Check error message contains expected variable name and "Variable:" prefix
+7. **Cleanup**: Stop and delete test script (even if test fails)
+
+## Test Markers
+
+- `@pytest.mark.integration`: Tests requiring hardware (Shelly device)
+- `@pytest.mark.smoke`: Quick baseline tests
+- `@pytest.mark.order(n)`: Control test execution order
+
+## Example Test Output
+
+```
+test/test_validation_power_ip.py::test_full_script_syntax_check PASSED [ 1%]
+test/test_validation_power_ip.py::test_valid_configuration PASSED      [ 2%]
+test/test_validation_power_ip.py::test_variable_validation[HOST_type] PASSED [ 3%]
+✓ HOST with number instead of string: Variable: HOST (string) is required and not empty
+test/test_validation_power_ip.py::test_variable_validation[HOST_constraint] PASSED [ 4%]
+✓ HOST with empty string: Variable: HOST (string) is required and not empty
+test/test_validation_power_ip.py::test_variable_validation[MAX_POWER_type] PASSED [ 5%]
+✓ MAX_POWER with string: Variable: MAX_POWER (number) is required and above 0
+...
+
+========================== 288 passed in 987.84s (0:16:27) ==========================
+```
+
+## Performance
+
+- **Single test**: ~2-3 seconds
+- **Script test file**: ~1-2 minutes (20-30 tests)
+- **Full suite**: ~16 minutes (288 tests)
+- **Smoke tests only**: ~30-60 seconds (11 tests)
+
+Tests run sequentially (not parallel) as they share one Shelly device.
 
 ## Troubleshooting
 
-### Connection Errors
-```
-Failed to call Script.List: Connection refused
-```
-**Solution**: Check that `SHELLY_HOST` is correct and device is reachable:
-```bash
-curl http://192.168.66.171/rpc/Shelly.GetDeviceInfo
-```
+| Problem | Cause | Solution |
+|---------|-------|----------|
+| `Connection refused` | Can't reach Shelly device | Verify with `curl http://192.168.66.171/rpc/Shelly.GetDeviceInfo` |
+| `Module not found` | pytest not installed | Run `pip install -r requirements-test.txt` from tests/ |
+| `Method not found` | Device doesn't support scripting | Use Shelly Gen2 device (Plus/Pro series) |
+| Tests taking too long | Running full suite | Use `python -m pytest -m smoke` for quick tests |
+| Script doesn't error | Validation not in script | Check script has validation block before `// === VALIDATION_END_TEST_MARKER ===` |
+| Import errors after reorganization | Wrong working directory | Ensure you're in tests/ directory when running pytest |
 
-### Script Not Stopping
-```
-Script still running after 5 seconds
-```
-**Solution**: Some validation errors may not be detected immediately. The test will timeout and report this.
+## Safety
 
-### Permission Errors
-```
-RPC error: {'code': -32601, 'message': 'Method not found'}
-```
-**Solution**: Ensure your Shelly device supports scripting (Gen2 devices only).
+These tests are safe to run on production devices:
+
+- ✓ Tests only create temporary scripts with `test_validation_` prefix
+- ✓ All test scripts are automatically deleted after execution
+- ✓ Tests use placeholder values (not real IPs/serials/passwords)
+- ✓ Tests don't modify device configuration or operation
+- ✓ Cleanup runs even if tests fail (via `cleanup_test_script` fixture)
+- ✓ No data is written to actual devices (only validation errors tested)
 
 ## Adding New Tests
 
 To add tests for a new script:
 
-1. Create test file: `tests/test_validation_<script_name>.py`
-2. Set `SCRIPT_PATH` to point to the script file
-3. Copy test structure from existing test file
-4. Add parameterized test cases for all variables
+1. Create test file: `tests/test/test_validation_<script_name>.py`
+2. Set `SCRIPT_PATH` to point to script (use `.parent.parent.parent` from test/):
+   ```python
+   SCRIPT_PATH = Path(__file__).parent.parent.parent / "folder" / "script.js"
+   ```
+3. Import helpers from tests package:
+   ```python
+   from tests.script_validator import ScriptVariableParser, ValidationTestCase
+   from tests.script_test_helper import get_full_script_with_placeholders
+   ```
+4. Add syntax check test (order 1)
+5. Add baseline smoke test
+6. Add parameterized validation test cases
 
-Example:
+Example template:
 ```python
-SCRIPT_PATH = Path(__file__).parent.parent / "folder" / "script.js"
+import pytest
+from pathlib import Path
+from tests.script_validator import ScriptVariableParser, ValidationTestCase
+from tests.script_test_helper import get_full_script_with_placeholders
 
+SCRIPT_PATH = Path(__file__).parent.parent.parent / "folder" / "script.js"
+
+@pytest.mark.integration
+@pytest.mark.order(1)
+def test_full_script_syntax_check(shelly_client, cleanup_test_script):
+    """Syntax check: Upload FULL original script."""
+    script_code = get_full_script_with_placeholders(str(SCRIPT_PATH))
+    # ... test implementation
+
+@pytest.mark.integration
+@pytest.mark.smoke
+def test_valid_configuration(shelly_client, cleanup_test_script):
+    """Baseline: Script starts with valid config."""
+    # ... test implementation
+
+@pytest.mark.integration
 @pytest.mark.parametrize("test_case", [
-    ValidationTestCase("VAR_NAME", "type", "description", invalid_value, "VAR_NAME"),
+    ValidationTestCase("VAR", "type", "description", invalid_value, "VAR"),
     # ... more test cases
 ])
 def test_variable_validation(shelly_client, cleanup_test_script, test_case):
-    # Test implementation
+    """Test that invalid variable config causes expected error."""
+    # ... test implementation
 ```
 
-## CI/CD Integration
+## Test Coverage Summary
 
-To run tests in CI/CD:
+**Status**: 11/11 scripts covered, 288 total tests
 
-1. Ensure Shelly device is accessible from CI environment
-2. Set `SHELLY_HOST` environment variable
-3. Run: `pytest tests/ --maxfail=5`
+| Script | Test File | Tests | Status |
+|--------|-----------|-------|--------|
+| control_zendure_power_ip.js | test_validation_power_ip.py | 24 | ✓ |
+| control_zendure_power_mac.js | test_validation_power_mac.py | 27 | ✓ |
+| control_zendure_power_find_device.js | test_validation_power_find.py | 28 | ✓ |
+| control_zendure_power_ip_beta.js | test_validation_power_ip_beta.py | 28 | ✓ |
+| control_zendure_power_mac_beta.py | test_validation_power_mac_beta.py | 31 | ✓ |
+| control_zendure_power_find_device_beta.js | test_validation_power_find_beta.py | 31 | ✓ |
+| zendure_online_monitoring_ip.js | test_validation_monitoring_ip.py | 18 | ✓ |
+| zendure_online_monitoring_mac.js | test_validation_monitoring_mac.py | 21 | ✓ |
+| zendure_online_monitoring_find_device.js | test_validation_monitoring_find.py | 22 | ✓ |
+| control_opendtu_power.js | test_validation_opendtu.py | 30 | ✓ |
+| check_script_running.js | test_validation_watchdog.py | 10 | ✓ |
 
-Example GitHub Actions:
-```yaml
-- name: Run validation tests
-  env:
-    SHELLY_HOST: ${{ secrets.SHELLY_TEST_DEVICE_IP }}
-  run: pytest tests/ -v
-```
-
-## Performance
-
-- **Single Test**: ~2-3 seconds (upload + start + wait for error)
-- **Full Suite**: ~10-15 minutes (500-1000 test cases across 11 scripts)
-- **Smoke Tests Only**: ~30-60 seconds (11 baseline tests)
-
-## Safety
-
-These tests are safe to run on production devices:
-- Tests create temporary scripts with `test_validation_` prefix
-- All test scripts are cleaned up after execution
-- Scripts use placeholder values (not real device IPs/serials)
-- Tests don't affect device operation or configuration
-- Cleanup runs even if tests fail
-
-## Notes
-
-- Tests must run sequentially (not in parallel) as they share one device
-- Each test gets a unique script name to avoid conflicts
-- Test scripts are automatically deleted before and after each test
-- Error messages are validated to ensure proper validation implementation
+**Total**: 137 variables, 288 test cases across 11 scripts

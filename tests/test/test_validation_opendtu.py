@@ -1,11 +1,11 @@
 import pytest
 import time
 from pathlib import Path
-from script_validator import ScriptVariableParser, ValidationTestCase
-from script_test_helper import get_full_script_with_placeholders
+from tests.script_validator import ScriptVariableParser, ValidationTestCase
+from tests.script_test_helper import get_full_script_with_placeholders
 
 
-SCRIPT_PATH = Path(__file__).parent.parent / "opendtu_power_control" / "control_opendtu_power.js"
+SCRIPT_PATH = Path(__file__).parent.parent.parent / "opendtu_power_control" / "control_opendtu_power.js"
 
 
 @pytest.mark.integration

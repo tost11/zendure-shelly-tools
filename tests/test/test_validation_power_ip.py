@@ -2,11 +2,11 @@ import pytest
 import time
 import os
 from pathlib import Path
-from script_validator import ScriptVariableParser, ValidationTestCase
+from tests.script_validator import ScriptVariableParser, ValidationTestCase
 
 
 # Script configuration
-SCRIPT_PATH = Path(__file__).parent.parent / "zendure_power_control" / "control_zendure_power_ip.js"
+SCRIPT_PATH = Path(__file__).parent.parent.parent / "zendure_power_control" / "control_zendure_power_ip.js"
 SCRIPT_NAME = "test_validation_power_ip"
 
 

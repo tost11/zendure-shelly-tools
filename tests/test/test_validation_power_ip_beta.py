@@ -1,12 +1,12 @@
 import pytest
 import time
 from pathlib import Path
-from script_validator import ScriptVariableParser, ValidationTestCase
-from script_test_helper import get_full_script_with_placeholders
+from tests.script_validator import ScriptVariableParser, ValidationTestCase
+from tests.script_test_helper import get_full_script_with_placeholders
 
 
-SCRIPT_PATH = Path(__file__).parent.parent / "zendure_power_control" / "control_zendure_power_mac.js"
-SCRIPT_NAME = "test_validation_power_mac"
+SCRIPT_PATH = Path(__file__).parent.parent.parent / "zendure_power_control" / "control_zendure_power_ip_beta.js"
+SCRIPT_NAME = "test_validation_power_ip_beta"
 
 
 @pytest.mark.integration
@@ -47,8 +47,8 @@ def test_valid_configuration(shelly_client, cleanup_test_script):
 
     modified_script = parser.script_content
     modified_script = modified_script.replace(
-        'let MAC = undefined',
-        'let MAC = "AA:BB:CC:DD:EE:FF"'
+        'let HOST = undefined',
+        'let HOST = "192.168.1.1"'
     )
     modified_script = modified_script.replace(
         'let SERIAL = undefined',
@@ -72,24 +72,16 @@ def test_valid_configuration(shelly_client, cleanup_test_script):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("test_case", [
-    # MAC validation
-    ValidationTestCase("MAC", "format", "MAC with wrong length", '"AA:BB:CC:DD:EE"', "MAC"),
-    ValidationTestCase("MAC", "format", "MAC with invalid hex", '"GG:HH:II:JJ:KK:LL"', "MAC"),
-    ValidationTestCase("MAC", "format", "MAC with missing colons", '"AABBCCDDEEFF"', "MAC"),
-    ValidationTestCase("MAC", "type", "MAC with number", 12345, "MAC"),
-    # SERIAL validation
+    # All base validation tests from non-beta version
+    ValidationTestCase("HOST", "type", "HOST with number", 12345, "HOST"),
+    ValidationTestCase("HOST", "constraint", "HOST with empty string", '""', "HOST"),
     ValidationTestCase("SERIAL", "type", "SERIAL with number", 12345, "SERIAL"),
     ValidationTestCase("SERIAL", "constraint", "SERIAL with empty string", '""', "SERIAL"),
-    # MAX_POWER validation
     ValidationTestCase("MAX_POWER", "type", "MAX_POWER with string", '"invalid"', "MAX_POWER"),
     ValidationTestCase("MAX_POWER", "constraint", "MAX_POWER with zero", 0, "MAX_POWER"),
-    ValidationTestCase("MAX_POWER", "constraint", "MAX_POWER with negative", -100, "MAX_POWER"),
-    # MAX_POWER_REVERSE validation
     ValidationTestCase("MAX_POWER_REVERSE", "type", "MAX_POWER_REVERSE with string", '"invalid"', "MAX_POWER_REVERSE"),
     ValidationTestCase("MAX_POWER_REVERSE", "constraint", "MAX_POWER_REVERSE with zero", 0, "MAX_POWER_REVERSE"),
-    # REVERSE validation
     ValidationTestCase("REVERSE", "type", "REVERSE with string", '"true"', "REVERSE"),
-    # Power thresholds
     ValidationTestCase("STARTUP_POWER", "type", "STARTUP_POWER with string", '"invalid"', "STARTUP_POWER"),
     ValidationTestCase("STARTUP_POWER", "constraint", "STARTUP_POWER with negative", -10, "STARTUP_POWER"),
     ValidationTestCase("STOP_POWER", "type", "STOP_POWER with string", '"invalid"', "STOP_POWER"),
@@ -100,11 +92,15 @@ def test_valid_configuration(shelly_client, cleanup_test_script):
     ValidationTestCase("REVERSE_STOP_POWER", "type", "REVERSE_STOP_POWER with string", '"invalid"', "REVERSE_STOP_POWER"),
     ValidationTestCase("REVERSE_STOP_POWER", "constraint", "REVERSE_STOP_POWER negative", -10, "REVERSE_STOP_POWER"),
     ValidationTestCase("REVERSE_STOP_POWER", "logic", "REVERSE_STOP_POWER > REVERSE_STARTUP_POWER", 50, "REVERSE_STOP_POWER"),
-    # Intervals
     ValidationTestCase("INTERVAL_RUN_MAIN_SCRIPT", "type", "INTERVAL_RUN_MAIN_SCRIPT with string", '"invalid"', "INTERVAL_RUN_MAIN_SCRIPT"),
     ValidationTestCase("INTERVAL_RUN_MAIN_SCRIPT", "constraint", "INTERVAL_RUN_MAIN_SCRIPT below minimum", 4, "INTERVAL_RUN_MAIN_SCRIPT"),
-    ValidationTestCase("INTERVAL_RESOLVE_MAC", "type", "INTERVAL_RESOLVE_MAC with string", '"invalid"', "INTERVAL_RESOLVE_MAC"),
-    ValidationTestCase("INTERVAL_RESOLVE_MAC", "constraint", "INTERVAL_RESOLVE_MAC with zero", 0, "INTERVAL_RESOLVE_MAC"),
+    # Beta-specific: Ramp feature validation
+    ValidationTestCase("ENABLE_BATTERY_RAMP", "type", "ENABLE_BATTERY_RAMP with string", '"true"', "ENABLE_BATTERY_RAMP"),
+    ValidationTestCase("RAMP_RANGE_PERCENT", "type", "RAMP_RANGE_PERCENT with string", '"invalid"', "RAMP_RANGE_PERCENT"),
+    ValidationTestCase("RAMP_RANGE_PERCENT", "constraint", "RAMP_RANGE_PERCENT with negative", -10, "RAMP_RANGE_PERCENT"),
+    ValidationTestCase("RAMP_RANGE_PERCENT", "constraint", "RAMP_RANGE_PERCENT above 100", 101, "RAMP_RANGE_PERCENT"),
+    ValidationTestCase("RAMP_MIN_POWER", "type", "RAMP_MIN_POWER with string", '"invalid"', "RAMP_MIN_POWER"),
+    ValidationTestCase("RAMP_MIN_POWER", "constraint", "RAMP_MIN_POWER with negative", -10, "RAMP_MIN_POWER"),
     # DEBUG
     ValidationTestCase("DEBUG", "type", "DEBUG with string", '"true"', "DEBUG"),
 ], ids=lambda tc: f"{tc.variable_name}_{tc.test_type}")
@@ -114,8 +110,8 @@ def test_variable_validation(shelly_client, cleanup_test_script, test_case):
 
     modified_script = parser.script_content
     modified_script = modified_script.replace(
-        'let MAC = undefined',
-        'let MAC = "AA:BB:CC:DD:EE:FF"'
+        'let HOST = undefined',
+        'let HOST = "192.168.1.1"'
     )
     modified_script = modified_script.replace(
         'let SERIAL = undefined',

@@ -8,10 +8,10 @@ portion of the script, avoiding the complex logic that requires Shelly hardware 
 import pytest
 import time
 from pathlib import Path
-from script_test_helper import get_test_script_base, get_full_script_with_placeholders, modify_variable_in_script
+from tests.script_test_helper import get_test_script_base, get_full_script_with_placeholders, modify_variable_in_script
 
 
-SCRIPT_PATH = Path(__file__).parent.parent / "zendure_power_control" / "control_zendure_power_ip.js"
+SCRIPT_PATH = Path(__file__).parent.parent.parent / "zendure_power_control" / "control_zendure_power_ip.js"
 
 
 @pytest.mark.integration

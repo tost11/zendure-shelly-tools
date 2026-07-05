@@ -1,11 +1,11 @@
 import pytest
 import time
 from pathlib import Path
-from script_validator import ScriptVariableParser, ValidationTestCase
-from script_test_helper import get_full_script_with_placeholders
+from tests.script_validator import ScriptVariableParser, ValidationTestCase
+from tests.script_test_helper import get_full_script_with_placeholders
 
 
-SCRIPT_PATH = Path(__file__).parent.parent / "zendure_online_monitoring" / "zendure_online_monitoring_find_device.js"
+SCRIPT_PATH = Path(__file__).parent.parent.parent / "zendure_online_monitoring" / "zendure_online_monitoring_ip.js"
 
 
 @pytest.mark.integration
@@ -44,6 +44,8 @@ def test_valid_configuration(shelly_client, cleanup_test_script):
     """Baseline test: Script should start with valid configuration."""
     parser = ScriptVariableParser(str(SCRIPT_PATH))
     modified_script = parser.script_content.replace(
+        'let HOST = undefined', 'let HOST = "192.168.1.1"'
+    ).replace(
         'let SERIAL = undefined', 'let SERIAL = "TEST123"'
     ).replace(
         'let ONLINE_SYSTEM_ID = undefined', 'let ONLINE_SYSTEM_ID = "test-system"'
@@ -66,6 +68,8 @@ def test_valid_configuration(shelly_client, cleanup_test_script):
 
 @pytest.mark.integration
 @pytest.mark.parametrize("test_case", [
+    ValidationTestCase("HOST", "type", "HOST with number", 12345, "HOST"),
+    ValidationTestCase("HOST", "constraint", "HOST empty", '""', "HOST"),
     ValidationTestCase("SERIAL", "type", "SERIAL with number", 12345, "SERIAL"),
     ValidationTestCase("SERIAL", "constraint", "SERIAL empty", '""', "SERIAL"),
     ValidationTestCase("DATA_DURATION", "type", "DATA_DURATION with string", '"invalid"', "DATA_DURATION"),
@@ -81,16 +85,14 @@ def test_valid_configuration(shelly_client, cleanup_test_script):
     ValidationTestCase("ONLINE_URL_1", "format", "ONLINE_URL_1 without protocol", '"invalid-url.com"', "ONLINE_URL_1"),
     ValidationTestCase("ONLINE_CLIENT_TOKEN", "type", "ONLINE_CLIENT_TOKEN with number", 12345, "ONLINE_CLIENT_TOKEN"),
     ValidationTestCase("ONLINE_CLIENT_TOKEN", "constraint", "ONLINE_CLIENT_TOKEN empty", '""', "ONLINE_CLIENT_TOKEN"),
-    ValidationTestCase("INTERVAL_SCAN_NETWORK", "type", "INTERVAL_SCAN_NETWORK with string", '"invalid"', "INTERVAL_SCAN_NETWORK"),
-    ValidationTestCase("INTERVAL_SCAN_NETWORK", "constraint", "INTERVAL_SCAN_NETWORK zero or negative", 0, "INTERVAL_SCAN_NETWORK"),
-    ValidationTestCase("INTERVAL_DEVICE_OFFLINE", "type", "INTERVAL_DEVICE_OFFLINE with string", '"invalid"', "INTERVAL_DEVICE_OFFLINE"),
-    ValidationTestCase("INTERVAL_DEVICE_OFFLINE", "constraint", "INTERVAL_DEVICE_OFFLINE zero or negative", 0, "INTERVAL_DEVICE_OFFLINE"),
     ValidationTestCase("DEBUG", "type", "DEBUG with string", '"true"', "DEBUG"),
 ], ids=lambda tc: f"{tc.variable_name}_{tc.test_type}")
 def test_variable_validation(shelly_client, cleanup_test_script, test_case):
     """Test that invalid variable configuration causes expected error."""
     parser = ScriptVariableParser(str(SCRIPT_PATH))
     modified_script = parser.script_content.replace(
+        'let HOST = undefined', 'let HOST = "192.168.1.1"'
+    ).replace(
         'let SERIAL = undefined', 'let SERIAL = "TEST123"'
     ).replace(
         'let ONLINE_SYSTEM_ID = undefined', 'let ONLINE_SYSTEM_ID = "test-system"'
