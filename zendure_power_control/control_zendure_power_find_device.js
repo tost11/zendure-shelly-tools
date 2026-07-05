@@ -49,6 +49,8 @@ if(typeof CHECK_WIFI_STA != "boolean"){throw new Error("Variable: CHECK_WIFI_STA
 if(typeof CHECK_WIFI_AP != "boolean"){throw new Error("Variable: CHECK_WIFI_AP (boolean) is required");}
 if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
 
+// === VALIDATION_END_TEST_MARKER ===
+
 //global variables for use in logic
 let lastRunTime = null;
 let lastShellyPower = null;

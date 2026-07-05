@@ -37,6 +37,8 @@ if(REVERSE_STOP_POWER > REVERSE_STARTUP_POWER){throw new Error("Variable: REVERS
 if(typeof INTERVAL_RUN_MAIN_SCRIPT != "number" || INTERVAL_RUN_MAIN_SCRIPT < 5){throw new Error("Variable: INTERVAL_RUN_MAIN_SCRIPT (number) is required and not allowed to be lower than 5 seconds");}
 if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
 
+// === VALIDATION_END_TEST_MARKER ===
+
 //global variables for use in logic
 let lastRunTime = null;
 let lastShellyPower = null;

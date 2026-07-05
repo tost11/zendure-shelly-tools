@@ -54,6 +54,8 @@ if(!ONLINE_SYSTEM_ID){throw new Error("Variable: ONLINE_SYSTEM_ID is required");
 if(!ONLINE_URL_1){throw new Error("Variable: ONLINE_URL_1 is required");}
 if(!ONLINE_CLIENT_TOKEN){throw new Error("Variable: ONLINE_CLIENT_TOKEN is required");}
 
+// === VALIDATION_END_TEST_MARKER ===
+
 //global variables for use in logic
 let host = undefined;
 

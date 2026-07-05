@@ -57,6 +57,8 @@ if(typeof RAMP_RANGE_PERCENT != "number" || RAMP_RANGE_PERCENT < 0 || RAMP_RANGE
 if(typeof RAMP_MIN_POWER != "number" || RAMP_MIN_POWER < 0){throw new Error("Variable: RAMP_MIN_POWER (number) is required and not negative");}
 if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
 
+// === VALIDATION_END_TEST_MARKER ===
+
 //global variables for use in logic
 let lastRunTime = null;
 let lastShellyPower = null;

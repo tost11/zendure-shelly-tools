@@ -15,6 +15,8 @@ for(var i = 0; i < TARGET_SCRIPT_NAMES.length; i++){
 if(typeof CHECK_INTERVAL_MS != "number" || CHECK_INTERVAL_MS <= 0){throw new Error("Variable: CHECK_INTERVAL_MS (number) is required and above 0");}
 if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
 
+// === VALIDATION_END_TEST_MARKER ===
+
 function log(message, debug) {
     if (!debug || DEBUG) {
         print("[" + Shelly.getUptimeMs() + " Script Restart Checker]: " + message);

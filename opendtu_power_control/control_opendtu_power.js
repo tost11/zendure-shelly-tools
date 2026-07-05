@@ -66,6 +66,8 @@ if(typeof INTERVAL_FETCH_CURRENT_LIMIT != "number" || INTERVAL_FETCH_CURRENT_LIM
 if(typeof INPUT_DEVIDER != "number" || INPUT_DEVIDER <= 0 || INPUT_DEVIDER > 1){throw new Error("Variable: INPUT_DEVIDER (number) is required and must be between 0 (exclusive) and 1 (inclusive)");}
 if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
 
+// === VALIDATION_END_TEST_MARKER ===
+
 //global variables for use in logic
 let currentInverterPower = null;             // Current inverter power in watts
 let lastRunTime = null;                      // Last time limit was set

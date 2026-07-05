@@ -3,5 +3,6 @@
 .env
 .claude
 .gitconfig
+venv
 
 CLAUDE.md

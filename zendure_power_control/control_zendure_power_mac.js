@@ -61,6 +61,8 @@ if(typeof INTERVAL_RUN_MAIN_SCRIPT != "number" || INTERVAL_RUN_MAIN_SCRIPT < 5){
 if(typeof INTERVAL_RESOLVE_MAC != "number" || INTERVAL_RESOLVE_MAC <= 0){throw new Error("Variable: INTERVAL_RESOLVE_MAC (number) is required and above 0");}
 if(typeof DEBUG != "boolean"){throw new Error("Variable: DEBUG (boolean) is required");}
 
+// === VALIDATION_END_TEST_MARKER ===
+
 //global variables for use in logic
 let lastRunTime = null;
 let lastShellyPower = null;
