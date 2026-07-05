@@ -26,6 +26,7 @@ if(typeof SERIAL != "string" || SERIAL.length == 0){throw new Error("Variable: S
 if(typeof DATA_DURATION != "number" || DATA_DURATION < 5){throw new Error("Variable: DATA_DURATION (number) is required not allowed to be lower then 5 seconds");}
 if(typeof ONLINE_DEVICE_ID != "number" || ONLINE_DEVICE_ID <= 0){throw new Error("Variable: ONLINE_DEVICE_ID is required (number) and above 0");}
 if(typeof ONLINE_DEVICE_ID_SHELLY != "number" || ONLINE_DEVICE_ID_SHELLY <= 0){throw new Error("Variable: ONLINE_DEVICE_ID_SHELLY is required (number) and above 0");}
+if(ONLINE_DEVICE_ID === ONLINE_DEVICE_ID_SHELLY){throw new Error("Variable: ONLINE_DEVICE_ID and ONLINE_DEVICE_ID_SHELLY must be different values");}
 if(typeof ONLINE_SYSTEM_ID != "string" || ONLINE_SYSTEM_ID.length == 0){throw new Error("Variable: ONLINE_SYSTEM_ID (string) is required and not empty");}
 if(typeof ONLINE_URL_1 != "string" || !(ONLINE_URL_1.indexOf("http://") == 0 || ONLINE_URL_1.indexOf("https://") == 0)){throw new Error("Variable: ONLINE_URL_1 is required (string) and needs to start with 'http://' or 'https://'");}
 if(ONLINE_URL_2 != null && ONLINE_URL_2 != undefined && (typeof ONLINE_URL_2 != "string" || !(ONLINE_URL_2.indexOf("http://") == 0 || ONLINE_URL_2.indexOf("https://") == 0))){throw new Error("Variable: ONLINE_URL_2 (string/null/undefined) needs to start with 'http://' or 'https://' if set");}

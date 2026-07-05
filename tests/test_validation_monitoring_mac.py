@@ -86,7 +86,7 @@ def test_valid_configuration(shelly_client, cleanup_test_script):
     ValidationTestCase("ONLINE_CLIENT_TOKEN", "type", "ONLINE_CLIENT_TOKEN with number", 12345, "ONLINE_CLIENT_TOKEN"),
     ValidationTestCase("ONLINE_CLIENT_TOKEN", "constraint", "ONLINE_CLIENT_TOKEN empty", '""', "ONLINE_CLIENT_TOKEN"),
     ValidationTestCase("INTERVAL_RESOLVE_MAC", "type", "INTERVAL_RESOLVE_MAC with string", '"invalid"', "INTERVAL_RESOLVE_MAC"),
-    ValidationTestCase("INTERVAL_RESOLVE_MAC", "constraint", "INTERVAL_RESOLVE_MAC below minimum", 4, "INTERVAL_RESOLVE_MAC"),
+    ValidationTestCase("INTERVAL_RESOLVE_MAC", "constraint", "INTERVAL_RESOLVE_MAC zero or negative", 0, "INTERVAL_RESOLVE_MAC"),
     ValidationTestCase("DEBUG", "type", "DEBUG with string", '"true"', "DEBUG"),
 ], ids=lambda tc: f"{tc.variable_name}_{tc.test_type}")
 def test_variable_validation(shelly_client, cleanup_test_script, test_case):

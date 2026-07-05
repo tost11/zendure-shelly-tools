@@ -89,9 +89,9 @@ def test_valid_configuration(shelly_client, cleanup_test_script):
     ValidationTestCase("INTERVAL_RUN_MAIN_SCRIPT", "type", "INTERVAL_RUN_MAIN_SCRIPT with string", '"invalid"', "INTERVAL_RUN_MAIN_SCRIPT"),
     ValidationTestCase("INTERVAL_RUN_MAIN_SCRIPT", "constraint", "INTERVAL_RUN_MAIN_SCRIPT below minimum", 4, "INTERVAL_RUN_MAIN_SCRIPT"),
     ValidationTestCase("INTERVAL_SCAN_NETWORK", "type", "INTERVAL_SCAN_NETWORK with string", '"invalid"', "INTERVAL_SCAN_NETWORK"),
-    ValidationTestCase("INTERVAL_SCAN_NETWORK", "constraint", "INTERVAL_SCAN_NETWORK below minimum", 4, "INTERVAL_SCAN_NETWORK"),
+    ValidationTestCase("INTERVAL_SCAN_NETWORK", "constraint", "INTERVAL_SCAN_NETWORK zero or negative", 0, "INTERVAL_SCAN_NETWORK"),
     ValidationTestCase("INTERVAL_DEVICE_OFFLINE", "type", "INTERVAL_DEVICE_OFFLINE with string", '"invalid"', "INTERVAL_DEVICE_OFFLINE"),
-    ValidationTestCase("INTERVAL_DEVICE_OFFLINE", "constraint", "INTERVAL_DEVICE_OFFLINE below minimum", 4, "INTERVAL_DEVICE_OFFLINE"),
+    ValidationTestCase("INTERVAL_DEVICE_OFFLINE", "constraint", "INTERVAL_DEVICE_OFFLINE zero or negative", 0, "INTERVAL_DEVICE_OFFLINE"),
     # Beta-specific: Ramp feature validation
     ValidationTestCase("ENABLE_BATTERY_RAMP", "type", "ENABLE_BATTERY_RAMP with string", '"true"', "ENABLE_BATTERY_RAMP"),
     ValidationTestCase("RAMP_RANGE_PERCENT", "type", "RAMP_RANGE_PERCENT with string", '"invalid"', "RAMP_RANGE_PERCENT"),

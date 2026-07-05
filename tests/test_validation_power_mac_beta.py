@@ -95,7 +95,7 @@ def test_valid_configuration(shelly_client, cleanup_test_script):
     ValidationTestCase("INTERVAL_RUN_MAIN_SCRIPT", "type", "INTERVAL_RUN_MAIN_SCRIPT with string", '"invalid"', "INTERVAL_RUN_MAIN_SCRIPT"),
     ValidationTestCase("INTERVAL_RUN_MAIN_SCRIPT", "constraint", "INTERVAL_RUN_MAIN_SCRIPT below minimum", 4, "INTERVAL_RUN_MAIN_SCRIPT"),
     ValidationTestCase("INTERVAL_RESOLVE_MAC", "type", "INTERVAL_RESOLVE_MAC with string", '"invalid"', "INTERVAL_RESOLVE_MAC"),
-    ValidationTestCase("INTERVAL_RESOLVE_MAC", "constraint", "INTERVAL_RESOLVE_MAC below minimum", 4, "INTERVAL_RESOLVE_MAC"),
+    ValidationTestCase("INTERVAL_RESOLVE_MAC", "constraint", "INTERVAL_RESOLVE_MAC zero or negative", 0, "INTERVAL_RESOLVE_MAC"),
     # Beta-specific: Ramp feature validation
     ValidationTestCase("ENABLE_BATTERY_RAMP", "type", "ENABLE_BATTERY_RAMP with string", '"true"', "ENABLE_BATTERY_RAMP"),
     ValidationTestCase("RAMP_RANGE_PERCENT", "type", "RAMP_RANGE_PERCENT with string", '"invalid"', "RAMP_RANGE_PERCENT"),

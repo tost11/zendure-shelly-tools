@@ -29,7 +29,7 @@ var CHECK_WIFI_AP = true;
 // scan wifi sta network for power station
 var CHECK_WIFI_STA = true;
 //scan ethernet network for power station
-var CHECK_ETH = true
+var CHECK_ETH = true;
 
 if(typeof SERIAL != "string" || SERIAL.length == 0){throw new Error("Variable: SERIAL (string) is required and not empty");}
 if(typeof MAX_POWER != "number" || MAX_POWER <= 0){throw new Error("Variable: MAX_POWER (number) is required and above 0");}
